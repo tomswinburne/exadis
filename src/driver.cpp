@@ -598,6 +598,11 @@ bool ExaDiSApp::Stepper::iterate(ExaDiSApp* exadis)
         if (type == NUM_STEPS) maxsteps += exadis->istep;
         if (type == NUM_STEPS || type == MAX_STEPS) ExaDiS_log("Run for %d steps\n", maxsteps - exadis->istep);
         if (type == MAX_STRAIN) ExaDiS_log("Run until reaching strain = %f\n", stopval);
+        if (type == THRESHOLD_STRAIN) {
+            side = (exadis->strain > stopval) ? 1 : -1;
+            ExaDiS_log("Run until strain crosses threshold = %f (starting %s)\n",
+                       stopval, (side > 0) ? "above" : "below");
+        }
         if (type == MAX_TIME) ExaDiS_log("Run until reaching time = %f\n", stopval);
         if (type == MAX_WALLTIME) ExaDiS_log("Run until reaching wall time = %f sec\n", stopval);
         exadis->init = false;
@@ -610,6 +615,7 @@ bool ExaDiSApp::Stepper::iterate(ExaDiSApp* exadis)
     }
     else if (type == NUM_STEPS || type == MAX_STEPS) iterate = (exadis->istep < maxsteps);
     else if (type == MAX_STRAIN) iterate = (fabs(exadis->strain) < stopval);
+    else if (type == THRESHOLD_STRAIN) iterate = (side * (exadis->strain - stopval) > 0.0);
     else if (type == MAX_TIME) iterate = (exadis->tottime < stopval);
     else if (type == MAX_WALLTIME) iterate = (exadis->timer.seconds() < stopval);
     if (iterate) exadis->istep++;

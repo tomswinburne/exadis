@@ -1310,6 +1310,7 @@ PYBIND11_MODULE(pyexadis, m) {
     driver.def("NUM_STEPS", &Driver::NUM_STEPS, "Iterate to a number of steps")
           .def("MAX_STEPS", &Driver::MAX_STEPS, "Iterate to a maximum number of steps")
           .def("MAX_STRAIN", &Driver::MAX_STRAIN, "Iterate to a maximum strain")
+          .def("THRESHOLD_STRAIN", &Driver::THRESHOLD_STRAIN, "Iterate until the strain crosses a threshold value")
           .def("MAX_TIME", &Driver::MAX_TIME, "Iterate to a maximum simulation time")
           .def("MAX_WALLTIME", &Driver::MAX_WALLTIME, "Iterate to a maximum wall clock time");
     

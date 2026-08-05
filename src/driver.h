@@ -53,10 +53,11 @@ public:
     int outfilecounter = 0;
     
     struct Stepper {
-        enum Types {NUM_STEPS, MAX_STEPS, MAX_STRAIN, MAX_TIME, MAX_WALLTIME};
+        enum Types {NUM_STEPS, MAX_STEPS, MAX_STRAIN, MAX_TIME, MAX_WALLTIME, THRESHOLD_STRAIN};
         int type = NUM_STEPS;
         int maxsteps = 0;
         double stopval = 0.0;
+        int side = 0; // side of the threshold at start (THRESHOLD_STRAIN)
         Stepper(int _type, int _maxsteps) : type(_type), maxsteps(_maxsteps) {}
         Stepper(int _type, double _stopval) : type(_type), stopval(_stopval) {}
         Stepper& operator=(int nsteps) { type = NUM_STEPS; maxsteps = nsteps; return *this; }
@@ -65,6 +66,7 @@ public:
     static Stepper NUM_STEPS(int nsteps) { return Stepper(Stepper::NUM_STEPS, nsteps); }
     static Stepper MAX_STEPS(int maxsteps) { return Stepper(Stepper::MAX_STEPS, maxsteps); }
     static Stepper MAX_STRAIN(double maxstrain) { return Stepper(Stepper::MAX_STRAIN, maxstrain); }
+    static Stepper THRESHOLD_STRAIN(double threshold) { return Stepper(Stepper::THRESHOLD_STRAIN, threshold); }
     static Stepper MAX_TIME(double maxtime) { return Stepper(Stepper::MAX_TIME, maxtime); }
     static Stepper MAX_WALLTIME(double maxtime) { return Stepper(Stepper::MAX_WALLTIME, maxtime); }
     
