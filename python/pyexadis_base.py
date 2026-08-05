@@ -676,6 +676,8 @@ class SimulateNetwork:
         
         self.num_steps = kwargs.get('num_steps', None)
         self.max_strain = kwargs.get('max_strain', None)
+        self.threshold_strain = kwargs.get('threshold_strain', None)
+        self.threshold_side = None # side of the threshold at start (threshold_strain)
         
         self.exadis_plastic_strain = exadis_plastic_strain
         state["Etot"] = np.zeros(6)
@@ -884,6 +886,10 @@ class SimulateNetwork:
         """
         if self.max_strain is not None:
             iterate = np.abs(state["strain"]) < self.max_strain
+        elif self.threshold_strain is not None:
+            if self.threshold_side is None:
+                self.threshold_side = 1 if state["strain"] > self.threshold_strain else -1
+            iterate = self.threshold_side * (state["strain"] - self.threshold_strain) > 0.0
         else:
             iterate = self.tstep < self.stop_step
         if iterate: self.tstep += 1
@@ -1031,6 +1037,8 @@ class SimulateNetworkPerf(SimulateNetwork):
             stepper = pyexadis.Driver.MAX_TIME(self.max_time)
         elif self.max_strain is not None:
             stepper = pyexadis.Driver.MAX_STRAIN(self.max_strain)
+        elif self.threshold_strain is not None:
+            stepper = pyexadis.Driver.THRESHOLD_STRAIN(self.threshold_strain)
         elif self.num_steps is not None:
             stepper = pyexadis.Driver.NUM_STEPS(self.num_steps)
         else:
