@@ -868,7 +868,10 @@ PYBIND11_MODULE(pyexadis, m) {
         .def_readwrite("rtol", &Params::rtol, "Error tolerance")
         .def_readwrite("maxdt", &Params::maxdt, "Maximum timestep size")
         .def_readwrite("nextdt", &Params::nextdt, "Starting timestep size")
-        .def_readwrite("split3node", &Params::split3node, "Enable splitting of 3-nodes");
+        .def_readwrite("split3node", &Params::split3node, "Enable splitting of 3-nodes")
+        .def_readwrite("csthetacrit", &Params::csthetacrit, "Cross-slip critical screw angle in degrees (<0: crystal default)")
+        .def_readwrite("csnoisefactor", &Params::csnoisefactor, "Cross-slip force noise factor")
+        .def_readwrite("csweightfactor", &Params::csweightfactor, "Cross-slip force weight factor");
     
     py::class_<CrystalParams>(m, "CrystalParams")
         .def(py::init<>())

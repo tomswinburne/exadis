@@ -25,6 +25,7 @@ struct Params {
     double rtol;
     double maxdt, nextdt;
     int split3node;
+    double csthetacrit, csnoisefactor, csweightfactor;
     
     Params() { set_default_params(); };
     Params(double _burgmag, double _MU, double _NU, double _a, 
@@ -52,6 +53,10 @@ struct Params {
         nextdt = 1e-12;
         rann = -1.0;
         split3node = 1;
+
+        csthetacrit = -1.0; // degrees, <0: crystal default (2.0 FCC / 0.5 BCC)
+        csnoisefactor = 1e-5;
+        csweightfactor = 1.0;
     }
     
     void check_params() {

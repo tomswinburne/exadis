@@ -77,7 +77,9 @@ public:
         system(_system), net(_net), force(_force)
         {
             eps = 1e-6;
-            if (system->crystal.type == FCC_CRYSTAL)
+            if (system->params.csthetacrit >= 0.0)
+                thetacrit = system->params.csthetacrit / 180.0 * M_PI;
+            else if (system->crystal.type == FCC_CRYSTAL)
                 thetacrit = 2.0 / 180.0 * M_PI;
             else if (system->crystal.type == BCC_CRYSTAL)
                 thetacrit = 0.5 / 180.0 * M_PI;
@@ -88,8 +90,8 @@ public:
             areamin = 2.0 * system->params.rtol * system->params.maxseg;
             areamin = MIN(areamin, system->params.minseg * system->params.minseg * sqrt(3.0) / 4.0);
             
-            noiseFactor = 1e-5;
-            weightFactor = 1.0;
+            noiseFactor = system->params.csnoisefactor;
+            weightFactor = system->params.csweightfactor;
             
             R = system->crystal.R;
             Rinv = system->crystal.Rinv;

@@ -184,6 +184,9 @@ def get_exadis_params(state):
     if "maxdt" in state: params.maxdt = state["maxdt"]
     if "nextdt" in state: params.nextdt = state["nextdt"]
     if "split3node" in state: params.split3node = state["split3node"]
+    if "csthetacrit" in state: params.csthetacrit = state["csthetacrit"]
+    if "csnoisefactor" in state: params.csnoisefactor = state["csnoisefactor"]
+    if "csweightfactor" in state: params.csweightfactor = state["csweightfactor"]
     return params
 
 def get_module_arg(module, kwargs, name, default=None):
