@@ -33,6 +33,8 @@ def example_fcc_Cu_15um_1e3():
         "rann": 10.0,
         "nextdt": 1e-10,
         "maxdt": 1e-9,
+        "csthetacrit": 10.0, # cross-slip critical screw angle (degrees)
+        "csnoisefactor": 1e-7, # cross-slip force noise factor
     }
     
     output_dir = 'output_fcc_Cu_15um_1e3'
@@ -56,8 +58,7 @@ def example_fcc_Cu_15um_1e3():
     topology  = Topology(topology_mode='TopologyParallel', state=state, force=calforce, mobility=mobility)
     remesh    = Remesh(remesh_rule='LengthBased', state=state)
     
-    cross_slip = None
-    #cross_slip = CrossSlip(cross_slip_mode='ForceBasedParallel', state=state, force=calforce)
+    cross_slip = CrossSlip(cross_slip_mode='ForceBasedParallel', state=state, force=calforce)
     
     sim = SimulateNetworkPerf(calforce=calforce, mobility=mobility, timeint=timeint, collision=collision, 
                               topology=topology, remesh=remesh, cross_slip=cross_slip, vis=vis,
