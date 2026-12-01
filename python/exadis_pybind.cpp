@@ -404,7 +404,7 @@ ExaDisNet read_paradis_system(const char* file, bool verbose)
 template<class F>
 ForceBind make_force(Params& params, typename F::Params& fparams, Cell cell)
 {
-    params.check_params();
+    params.check_params(false);
     System* system = make_system(new SerialDisNet(cell), Crystal(params.crystal), params);
     
     Force* force = exadis_new<F>(system, fparams);
@@ -432,7 +432,7 @@ ForceBind make_force(Params& params, typename F::Params& fparams, Cell cell)
 
 ForceBind make_force_global(Params& params, py::dict& fparams, Cell cell)
 {
-    params.check_params();
+    params.check_params(false);
     System* system = make_system(new SerialDisNet(cell), Crystal(params.crystal), params);
     
     ForceType::GLOBAL_MODEL* force = exadis_new<ForceType::GLOBAL_MODEL>();
@@ -547,7 +547,7 @@ std::vector<Vec3> compute_force_segseglist(ExaDisNet& disnet, double MU, double 
  *-------------------------------------------------------------------------*/
 MobilityBind make_mobility_python(Params& params, py::object pymobility)
 {
-    params.check_params();
+    params.check_params(false);
     Mobility* mobility = exadis_new<MobilityPython>(pymobility);
     return MobilityBind(mobility, params);
 }
@@ -585,7 +585,7 @@ template<class I>
 IntegratorBind make_integrator(Params& params, typename I::Params itgrparams,
                                ForceBind& forcebind, MobilityBind& mobbind)
 {
-    params.check_params();
+    params.check_params(false);
     System* system = make_system(new SerialDisNet(), Crystal(params.crystal), params);
     
     Force* force = forcebind.force;
@@ -652,6 +652,7 @@ double integrate_euler(ExaDisNet& disnet, Params& _params, double dt, std::vecto
  *-------------------------------------------------------------------------*/
 CollisionBind make_collision(std::string collision_mode, Params& params)
 {
+    params.check_params(false);
     System* system = make_system(new SerialDisNet(), Crystal(params.crystal), params);
     
     Collision* collision;
@@ -708,7 +709,7 @@ TopologyBind make_topology(std::string topology_mode, Params& params,
                            typename Topology::Params topolparams,
                            ForceBind& forcebind, MobilityBind& mobbind)
 {
-    params.check_params();
+    params.check_params(false);
     System* system = make_system(new SerialDisNet(), Crystal(params.crystal), params);
     
     Force* force = forcebind.force;
@@ -760,6 +761,7 @@ void handle_topology(ExaDisNet& disnet, TopologyBind& topolbind, double dt)
  *-------------------------------------------------------------------------*/
 RemeshBind make_remesh(std::string remesh_rule, Params& params, RemeshSerial::Params& remeshparams)
 {
+    params.check_params(false);
     System* system = make_system(new SerialDisNet(), Crystal(params.crystal), params);
     
     Remesh* remesh;
@@ -949,10 +951,17 @@ PYBIND11_MODULE(pyexadis, m) {
     
     py::class_<SerialDisNet>(m, "SerialDisNet")
         .def(py::init<const Cell&>(), py::arg("cell"))
+        .def_readwrite("cell", &SerialDisNet::cell)
+        .def("_maxindex", [](SerialDisNet& net) { return net.maxindex; })
+        .def("_recycled_indices", [](SerialDisNet& net) {
+            std::stack<int> s = net.recycled_indices;
+            std::vector<int> vec;
+            while (!s.empty()) { vec.push_back(s.top()); s.pop(); }
+            return vec;
+        })
         .def("number_of_nodes", &SerialDisNet::number_of_nodes)
         .def("number_of_segs", &SerialDisNet::number_of_segs)
         .def("dislocation_density", &SerialDisNet::dislocation_density)
-        .def_readwrite("cell", &SerialDisNet::cell)
         .def("nodes", [](SerialDisNet& net, int i) -> DisNode& {
             if (i < 0 || i >= net.number_of_nodes()) ExaDiS_fatal("Error: invalid node index %d in nodes()\n", i);
             return net.nodes[i];
@@ -1007,7 +1016,8 @@ PYBIND11_MODULE(pyexadis, m) {
         .def("set_velocities", &ExaDisNet::set_velocities, "Set the list of node velocities (vx,vy,vz) of the network")
         .def("write_data", &ExaDisNet::write_data, "Write network in ParaDiS format")
         .def("get_plastic_strain", &ExaDisNet::get_plastic_strain, "Returns plastic strain as computed since the last integration step")
-        .def("physical_links", &ExaDisNet::physical_links, "Returns the list of segments for each physical dislocation link")
+        .def("physical_links", &ExaDisNet::physical_links, "Returns the list of segments for each physical dislocation link",
+             py::arg("physical_nodes")=std::vector<int>())
         .def("_get_crystal", &ExaDisNet::get_crystal, "Get the Crystal object",
              py::return_value_policy::reference_internal)
         .def("_get_serial_network", &ExaDisNet::get_serial_network, "Get the SerialDisNet object",
@@ -1179,7 +1189,7 @@ PYBIND11_MODULE(pyexadis, m) {
         .def("pre_compute_force", &ForceBind::pre_compute_force, "Wrapper to perform pre-computations before compute_node_force()",
              py::arg("net"))
         .def("compute_node_force", &ForceBind::compute_node_force, "Wrapper to compute the force on a single node",
-             py::arg("net"), py::arg("i"), py::arg("applied_stress"));
+             py::arg("net"), py::arg("i"), py::arg("applied_stress"), py::arg("match_global")=false);
     
     // Force wrappers
     m.def("compute_force_n2", &compute_force_n2, "Compute elastic forces using the brute-force N^2 calculation",

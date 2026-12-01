@@ -461,10 +461,10 @@ public:
         std::vector<std::vector<int>> links_segs, links_nodes;
         std::vector<int> segs_link;
     };
-    DisLinks physical_links();
+    DisLinks physical_links(std::vector<int> physical_nodes={});
     
     double dislocation_density(double burgmag);
-    void write_data(std::string filename);
+    void write_data(std::string filename, bool verbose=true);
     
     struct SaveNode {
         int id;
